@@ -2,18 +2,106 @@ const pool = require('../db');
 
 // Create a booking request (Client)
 const createBooking = async (req, res) => {
-    const { offering_id, date, location } = req.body;
+
+    const {
+
+        offering_id,
+
+        date,
+
+        session,
+
+        location,
+
+        payment_id
+
+    } = req.body;
+
     const client_id = req.user.id;
 
     try {
-        const newBooking = await pool.query(
-            'INSERT INTO bookings (client_id, offering_id, date, location) VALUES ($1, $2, $3, $4) RETURNING *',
-            [client_id, offering_id, date, location]
+
+        // check existing booking
+
+        const existingBooking = await pool.query(
+
+            `
+            SELECT *
+            FROM bookings
+
+            WHERE offering_id = $1
+            AND date = $2
+            AND session = $3
+            `,
+
+            [offering_id, date, session]
         );
-        res.status(201).json(newBooking.rows[0]);
+
+        if (existingBooking.rows.length > 0) {
+
+            return res.status(400).json({
+
+                error:
+                'This session is already booked'
+
+            });
+        }
+
+        const newBooking = await pool.query(
+
+            `
+            INSERT INTO bookings (
+
+                client_id,
+
+                offering_id,
+
+                date,
+
+                session,
+
+                location,
+
+                payment_id
+
+            )
+
+            VALUES ($1, $2, $3, $4, $5, $6)
+
+            RETURNING *
+            `,
+
+            [
+
+                client_id,
+
+                offering_id,
+
+                date,
+
+                session,
+
+                location,
+
+                payment_id
+            ]
+        );
+
+        console.log('BOOKING CREATED');
+
+        res.status(201).json(
+            newBooking.rows[0]
+        );
+
     } catch (err) {
-        console.error(err.message);
-        res.status(500).json({ error: 'Server error' });
+
+        console.error(err);
+
+        res.status(500).json({
+
+            error:
+            'Server error'
+        });
     }
 };
 
@@ -109,4 +197,60 @@ const updateBookingStatus = async (req, res) => {
     }
 };
 
-module.exports = { createBooking, getBookings, updateBookingStatus };
+const checkAvailability =
+async (req, res) => {
+
+    try {
+
+        const {
+            offering_id,
+            date,
+            session
+        } = req.body;
+
+        const existing =
+        await pool.query(
+
+            `SELECT * FROM bookings
+
+             WHERE offering_id = $1
+             AND date = $2
+             AND time_slot = $3
+             AND status != 'cancelled'`,
+
+            [
+                offering_id,
+                date,
+                session
+            ]
+        );
+
+        if (
+            existing.rows.length > 0
+        ) {
+
+            return res.json({
+                available: false
+            });
+        }
+
+        return res.json({
+            available: true
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            error: 'Server error'
+        });
+    }
+};
+
+module.exports = {
+    createBooking,
+    getBookings,
+    updateBookingStatus,
+    checkAvailability
+};

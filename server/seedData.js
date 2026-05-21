@@ -9,35 +9,78 @@ const seedData = async () => {
         // 1. Create Photographers
         const salt = await bcrypt.genSalt(10);
         const passwordHash = await bcrypt.hash('password123', salt);
-
-      const photographers = [
+        const photographers = [
 
 {
     username: 'rahul_visuals',
     email: 'rahul@photohub.com',
-    bio: 'Wedding and cinematic photographer based in Chandigarh.',
-    location: 'Chandigarh'
+
+    bio:
+    'Wedding and cinematic photographer based in Chandigarh.',
+
+    location: 'Chandigarh',
+
+    rating: 4.9,
+
+    reviews_count: 148,
+
+    experience_years: 6,
+
+    completed_projects: 320
 },
 
 {
     username: 'frames_by_ayaan',
     email: 'ayaan@photohub.com',
-    bio: 'Portrait and fashion photographer specializing in Instagram shoots.',
-    location: 'Delhi'
+
+    bio:
+    'Portrait and fashion photographer specializing in Instagram shoots.',
+
+    location: 'Delhi',
+
+    rating: 4.8,
+
+    reviews_count: 96,
+
+    experience_years: 4,
+
+    completed_projects: 210
 },
 
 {
     username: 'himachal_lens',
     email: 'himachal@photohub.com',
-    bio: 'Landscape and travel photographer capturing Himachal valleys.',
-    location: 'Shimla'
+
+    bio:
+    'Landscape and travel photographer capturing Himachal valleys.',
+
+    location: 'Shimla',
+
+    rating: 4.7,
+
+    reviews_count: 84,
+
+    experience_years: 5,
+
+    completed_projects: 180
 },
 
 {
     username: 'momentswithneha',
     email: 'neha@photohub.com',
-    bio: 'Maternity, newborn and family photography expert.',
-    location: 'Mohali'
+
+    bio:
+    'Maternity, newborn and family photography expert.',
+
+    location: 'Mohali',
+
+    rating: 5.0,
+
+    reviews_count: 172,
+
+    experience_years: 7,
+
+    completed_projects: 410
 }
 ];
         for (const p of photographers) {
@@ -49,8 +92,10 @@ const seedData = async () => {
             if (userRes.rows.length > 0) {
                 const userId = userRes.rows[0].id;
                 await pool.query(
-                    'INSERT INTO profiles (user_id, bio, location) VALUES ($1, $2, $3)',
-                    [userId, p.bio, p.location]
+                    'INSERT INTO profiles (user_id, bio, location, rating, reviews_count, experience_years, completed_projects) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+                    [   userId,p.bio, p.location,p.rating,p.reviews_count,p.experience_years, p.completed_projects
+
+                    ]
                 );
                 console.log(`Created photographer: ${p.username}`);
             }
